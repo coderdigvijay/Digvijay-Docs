@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { resolveRuntimeDatabaseUrl } from "@/lib/database-url";
 import { DEV_DATABASE_URL, DEV_SESSION_SECRET } from "@/lib/dev-defaults";
 
 // Local dev is zero-config (embedded Postgres via `npm run db`); production must set every value,
@@ -18,7 +19,7 @@ export function getEnv(): Env {
   if (cached) return cached;
   const isProd = process.env.NODE_ENV === "production";
   cached = schema.parse({
-    DATABASE_URL: process.env.DATABASE_URL ?? (isProd ? undefined : DEV_DATABASE_URL),
+    DATABASE_URL: resolveRuntimeDatabaseUrl() ?? (isProd ? undefined : DEV_DATABASE_URL),
     SESSION_SECRET: process.env.SESSION_SECRET ?? (isProd ? undefined : DEV_SESSION_SECRET),
   });
   return cached;

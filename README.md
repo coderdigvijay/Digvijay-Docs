@@ -86,7 +86,7 @@ Nothing deploys and no migration runs unless CI passes. Vercel's own Git auto-de
 previous version stays live.
 
 **One-time setup**
-1. **Vercel:** create a project from this repo (Framework: Next.js). Then go to Storage → **Neon** →
+1. **Vercel:** create a project from this repo (Framework: Next.js) and attach Postgres: **Prisma Postgres** (offered on the import screen) or Storage → **Neon** →
    connect to the project. This injects `DATABASE_URL` (pooled, used at runtime) and
    `DATABASE_URL_UNPOOLED` (direct, used for migrations) into every environment.
 2. In Vercel → Project → Settings → Environment Variables, add **`SESSION_SECRET`** (32+ random

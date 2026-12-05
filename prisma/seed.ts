@@ -3,10 +3,11 @@ import { existsSync } from "node:fs";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { resolveRuntimeDatabaseUrl } from "../src/lib/database-url";
 import { DEV_DATABASE_URL } from "../src/lib/dev-defaults";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
-const url = process.env.DATABASE_URL ?? DEV_DATABASE_URL;
+const url = resolveRuntimeDatabaseUrl() ?? DEV_DATABASE_URL;
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }) });
 
 const DEMO_PASSWORD = "password123";
