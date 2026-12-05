@@ -1,0 +1,85 @@
+// Authoritative schema. Explained in docs/engineering/DATABASE_SCHEMA.md (this file wins).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ShareRole {
+  VIEWER
+  EDITOR
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique // stored lowercase
+  name         String
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  documents    Document[]
+  shares       DocumentShare[]
+  versions     DocumentVersion[]
+  presence     Presence[]
+}
+
+model Document {
+  id          String            @id @default(cuid())
+  title       String            @default("Untitled document")
+  content     Json
+  ownerId     String
+  owner       User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  shares      DocumentShare[]
+  versions    DocumentVersion[]
+  presence    Presence[]
+  // Public read-only link (E-5): random 128-bit token, null = private. Unique index serves /p/<token>.
+  publicToken String?           @unique
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([ownerId, updatedAt]) // "My documents", newest first
+}
+
+// The owner is never stored here; ownership is Document.ownerId.
+model DocumentShare {
+  id         String    @id @default(cuid())
+  documentId String
+  userId     String
+  role       ShareRole @default(VIEWER)
+  document   Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+
+  @@unique([documentId, userId])
+  @@index([userId]) // "Shared with me"
+}
+
+// Immutable snapshot of a document (F-8). Rows are only ever created, never updated.
+model DocumentVersion {
+  id          String   @id @default(cuid())
+  documentId  String
+  title       String
+  content     Json
+  createdById String
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  createdBy   User     @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@index([documentId, createdAt(sort: Desc)]) // version list, newest first
+}
+
+// Who has a document open (E-4). One row per (document, user), refreshed by heartbeats;
+// rows older than PRESENCE_WINDOW_MS are simply ignored, so no cleanup job is needed.
+model Presence {
+  documentId String
+  userId     String
+  lastSeenAt DateTime @default(now())
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([documentId, userId])
+  @@index([documentId, lastSeenAt]) // active viewers of a document
+}

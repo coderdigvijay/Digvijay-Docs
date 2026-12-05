@@ -1,0 +1,91 @@
+/*
+ * Print / Save as PDF (F-7). Loaded only by the document editor, and every rule is print-only,
+ * so it never affects the screen UI. Output is deliberately plain black-on-white regardless of the
+ * app theme, which is why literal colors are used here instead of theme tokens.
+ */
+@media print {
+  @page {
+    margin: 2cm;
+  }
+
+  html,
+  body {
+    background: white !important;
+  }
+
+  /* App chrome: global app header, editor header/toolbar, banners, toasts, open popups/dialogs. */
+  body header,
+  [data-print-hide],
+  [data-sonner-toaster],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"] {
+    display: none !important;
+  }
+
+  [data-print-title] {
+    display: block !important;
+    margin: 0 0 1.5rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  /* Palette text colours (inline style="color: …" from the Color mark) are deliberately kept. */
+  [data-print-root],
+  [data-print-root] *:not([style*="color"], [style*="color"] *) {
+    color: black !important;
+  }
+
+  [data-print-root],
+  [data-print-root] *:not(mark) {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  [data-print-root] [style*="color"],
+  [data-print-root] mark {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Highlight prints as a light yellow (browsers drop backgrounds unless color-adjust is exact). */
+  [data-print-root] mark {
+    background: #fef08a !important;
+  }
+
+  [data-print-root] {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  [data-print-page] {
+    border: 0 !important;
+  }
+
+  [data-print-page] .ProseMirror {
+    min-height: 0 !important;
+    padding: 0 !important;
+  }
+
+  [data-print-root] pre,
+  [data-print-root] code {
+    border: 1px solid #ccc;
+  }
+
+  [data-print-root] pre code {
+    border: 0;
+  }
+
+  [data-print-root] h1,
+  [data-print-root] h2 {
+    break-after: avoid;
+  }
+
+  [data-print-root] pre,
+  [data-print-root] blockquote,
+  [data-print-root] li,
+  [data-print-root] hr {
+    break-inside: avoid;
+  }
+}

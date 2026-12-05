@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- App icon: the in-app LogoMark (folded page + text lines) on the primary brand colour.
+       Kept bold and simple so it stays legible at 16px in a browser tab. -->
+  <rect width="32" height="32" rx="7" fill="#2f5bea"/>
+  <path d="M9.5 6.5h9l4.5 4.5v14.5h-13.5z" fill="#ffffff"/>
+  <path d="M18.5 6.5v4.5h4.5" fill="#c9d6fb"/>
+  <path d="M12.5 15h7M12.5 18.5h7M12.5 22h4.5" stroke="#2f5bea" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

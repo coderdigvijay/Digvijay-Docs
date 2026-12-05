@@ -1,0 +1,109 @@
+# CI/CD for Digvijay Docs.
+#   CI  (every push / PR): typecheck → lint → unit tests → production build.
+#   CD  (only after CI passes):
+#     - pull request  → Vercel PREVIEW deployment (URL posted in the job summary)
+#     - push to main  → Vercel PRODUCTION deployment; `vercel-build` applies Prisma migrations
+#                       and the idempotent seed BEFORE `next build`, so a failed migration fails
+#                       the deploy and the previous version stays live.
+# Vercel's own Git auto-deploys are disabled in vercel.json, so this workflow is the only deployer:
+# nothing reaches Vercel (and no migration runs) unless the tests pass.
+#
+# One-time setup (repo → Settings → Secrets and variables → Actions):
+#   VERCEL_TOKEN       — vercel.com/account/tokens
+#   VERCEL_ORG_ID      — Vercel → Team Settings → General → Team ID (or .vercel/project.json "orgId")
+#   VERCEL_PROJECT_ID  — Vercel → Project → Settings → General → Project ID
+# Database env vars live in Vercel (Storage → Neon integration), not in GitHub.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  # One deploy per ref at a time; a newer push cancels an older in-flight run.
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  ci:
+    name: CI · typecheck, lint, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        # No database or secrets needed: env validation is lazy (src/lib/env.ts).
+        run: npm run build
+
+  deploy-preview:
+    name: CD · Vercel preview
+    needs: ci
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: preview
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm install --global vercel@latest
+      - name: Pull Vercel preview settings and env
+        run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build (runs vercel-build → migrations on the preview database)
+        run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy preview
+        id: deploy
+        run: echo "url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
+      - run: echo "Preview deployed → ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    name: CD · Vercel production
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - run: npm install --global vercel@latest
+      - name: Pull Vercel production settings and env
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build (runs vercel-build → prisma migrate deploy + seed, then next build)
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy to production
+        id: deploy
+        run: echo "url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
+      - name: Smoke check the live deployment
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' "${{ steps.deploy.outputs.url }}/login")
+          echo "GET /login → $status"
+          test "$status" = "200"
+      - run: echo "Production deployed → ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"

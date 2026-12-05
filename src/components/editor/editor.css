@@ -1,0 +1,13 @@
+/*
+ * Screen-only editor surface rules that Tailwind utilities on the ProseMirror root can't express.
+ * Loaded only by the document editor. Colors come from theme tokens.
+ */
+
+/* Placeholder extension: Tiptap marks the empty first node and copies the text into data-placeholder. */
+.tiptap .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}
