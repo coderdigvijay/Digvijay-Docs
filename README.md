@@ -38,14 +38,14 @@ You can also sign up with any email.
 
 ## Run locally (no Docker, no database install)
 
-Requires **Node.js 20+** (developed on Node 26).
+Requires **Node.js 22+** (developed on Node 26) and npm. Nothing else: no Docker, no Postgres install.
 
 ```bash
 npm install          # also runs `prisma generate`
 npm run db           # terminal 1: starts a local Postgres (embedded, port 5433, data in .pgdata/)
-npx prisma migrate dev   # terminal 2: create tables (first run only)
-npm run db:seed          # demo users + welcome document (safe to re-run)
-npm run dev              # http://localhost:3000
+npx prisma migrate deploy  # terminal 2: create tables (first run only)
+npm run db:seed            # demo users + welcome document (safe to re-run)
+npm run dev                # http://localhost:3000
 ```
 
 No `.env` is needed locally: development defaults live in `src/lib/dev-defaults.ts` and are
@@ -55,7 +55,7 @@ No `.env` is needed locally: development defaults live in `src/lib/dev-defaults.
 
 ```bash
 npm test             # Vitest: permission matrix + validation
-npm run typecheck    # tsc --noEmit
+npm run typecheck    # next typegen + tsc --noEmit
 npm run lint
 npm run build
 ```
