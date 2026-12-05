@@ -13,7 +13,7 @@
     "postinstall": "prisma generate",
     "deploy:db": "prisma migrate deploy && prisma db seed",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "vercel-build": "prisma generate && prisma migrate deploy && prisma db seed && next build"
   },
   "dependencies": {
