@@ -5,7 +5,7 @@ Developer assignment: create and format rich-text documents with autosave,
 import `.txt` / `.md` / `.docx` files as new documents, and share a document with another user as
 **Viewer** or **Editor**.
 
-- **Live URL:** _added at deploy_
+- **Live URL:** https://digvijay-docs.vercel.app
 - **Architecture note:** [ARCHITECTURE.md](ARCHITECTURE.md) · **AI workflow note:** [AI_WORKFLOW.md](AI_WORKFLOW.md)
 
 ## Features
