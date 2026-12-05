@@ -1,9 +1,11 @@
 # Submission — Digvijay Docs
 
-Ajaia LLC · AI-Native Full Stack Developer assignment. The repository folder is `ajaia-docs`; the
-product is named **Digvijay Docs**.
+Ajaia LLC · AI-Native Full Stack Developer assignment.
 
-**Live product:** https://digvijay-docs.vercel.app · **Walkthrough video:** https://youtu.be/h7z33m9zZwQ (also in `VIDEO_URL.txt`)
+- **Live product:** https://digvijay-docs.vercel.app
+- **Walkthrough video:** https://youtu.be/h7z33m9zZwQ
+- **Google Drive folder:** https://drive.google.com/drive/folders/13TfuuzcAwFojxq7XBlBfqZKqp5iw-DV7?usp=sharing
+- **Source code (GitHub):** https://github.com/coderdigvijay/Digvijay-Docs
 
 ## Test accounts (password for all: `password123`)
 
@@ -19,21 +21,22 @@ email address.
 **Quick review path (about 3 minutes):** log in as Alice → New document → format text and reload
 (the formatting is kept) → Share → add `bob@demo.com` as Viewer → turn on "Anyone with the link"
 and open that link in a private window (no login) → log in as Bob (read-only) → log in as Carol
-(not found) → Import `docs/samples/project-brief.docx`.
+(not found) → Import `docs/samples/project-brief.docx` (in the zip / repo).
 
-## What's included
+## What's included (Drive folder + GitHub)
 
 | Item | Where |
 |---|---|
-| Source code | this folder (`src/`, `prisma/`, `scripts/`) |
-| Setup and run instructions | [README.md](README.md) |
-| Architecture note | [ARCHITECTURE.md](ARCHITECTURE.md) |
-| AI workflow note | [AI_WORKFLOW.md](AI_WORKFLOW.md) |
-| Security notes (OWASP Top 10) | [SECURITY.md](SECURITY.md) |
-| Screenshots | `docs/screenshots/01–12` |
+| Source code | `Digvijay-Docs-source.zip` in the Drive folder, and the GitHub repo |
+| Setup and run instructions | `README.md` |
+| Architecture note | `ARCHITECTURE.md` |
+| AI workflow note | `AI_WORKFLOW.md` |
+| Security notes (OWASP Top 10) | `SECURITY.md` |
+| Screenshots | `docs/screenshots/01–13` (in the zip / repo) |
 | Sample import files | `docs/samples/` (`.md`, `.docx`) |
 | Video link | `VIDEO_URL.txt` |
-| Automated tests | `npm test` (Vitest), `node scripts/security-smoke.mjs` (59 security checks against a running app) |
+| Automated tests | `npm test` (Vitest, 60 tests), `node scripts/security-smoke.mjs` (59 security checks against a running app) |
+| CI/CD | GitHub Actions: typecheck, lint, tests, build on every push |
 
 ## What works end to end (all verified in a real browser)
 
