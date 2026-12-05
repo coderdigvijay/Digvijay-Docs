@@ -3,7 +3,7 @@
 Ajaia LLC · AI-Native Full Stack Developer assignment. The repository folder is `ajaia-docs`; the
 product is named **Digvijay Docs**.
 
-**Live product:** https://digvijay-docs.vercel.app · **Walkthrough video:** _VIDEO_URL_ (also in `VIDEO_URL.txt`)
+**Live product:** https://digvijay-docs.vercel.app · **Walkthrough video:** https://youtu.be/h7z33m9zZwQ (also in `VIDEO_URL.txt`)
 
 ## Test accounts (password for all: `password123`)
 
