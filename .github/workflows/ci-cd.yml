@@ -63,20 +63,32 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      # CD is opt-in: without the Vercel secrets the job reports "skipped" instead of failing.
+      HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
     steps:
+      - name: Vercel secrets not configured — skipping deploy
+        if: env.HAS_VERCEL != 'true'
+        run: echo "::notice::VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID not set — preview deploy skipped (see README → CI/CD)."
       - uses: actions/checkout@v4
+        if: env.HAS_VERCEL == 'true'
       - uses: actions/setup-node@v4
+        if: env.HAS_VERCEL == 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - run: npm install --global vercel@latest
+      - if: env.HAS_VERCEL == 'true'
+        run: npm install --global vercel@latest
       - name: Pull Vercel preview settings and env
+        if: env.HAS_VERCEL == 'true'
         run: vercel pull --yes --environment=preview --token=${{ secrets.VERCEL_TOKEN }}
       - name: Build (runs vercel-build → migrations on the preview database)
+        if: env.HAS_VERCEL == 'true'
         run: vercel build --token=${{ secrets.VERCEL_TOKEN }}
       - name: Deploy preview
         id: deploy
+        if: env.HAS_VERCEL == 'true'
         run: echo "url=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
-      - run: echo "Preview deployed → ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+      - if: env.HAS_VERCEL == 'true'
+        run: echo "Preview deployed → ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
 
   deploy-production:
     name: CD · Vercel production
@@ -88,22 +100,34 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      HAS_VERCEL: ${{ secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != '' }}
     steps:
+      - name: Vercel secrets not configured — skipping deploy
+        if: env.HAS_VERCEL != 'true'
+        run: echo "::notice::VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID not set — production deploy skipped (see README → CI/CD)."
       - uses: actions/checkout@v4
+        if: env.HAS_VERCEL == 'true'
       - uses: actions/setup-node@v4
+        if: env.HAS_VERCEL == 'true'
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - run: npm install --global vercel@latest
+      - if: env.HAS_VERCEL == 'true'
+        run: npm install --global vercel@latest
       - name: Pull Vercel production settings and env
+        if: env.HAS_VERCEL == 'true'
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
       - name: Build (runs vercel-build → prisma migrate deploy + seed, then next build)
+        if: env.HAS_VERCEL == 'true'
         run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
       - name: Deploy to production
         id: deploy
+        if: env.HAS_VERCEL == 'true'
         run: echo "url=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})" >> "$GITHUB_OUTPUT"
       - name: Smoke check the live deployment
+        if: env.HAS_VERCEL == 'true'
         run: |
           status=$(curl -s -o /dev/null -w '%{http_code}' "${{ steps.deploy.outputs.url }}/login")
           echo "GET /login → $status"
           test "$status" = "200"
-      - run: echo "Production deployed → ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+      - if: env.HAS_VERCEL == 'true'
+        run: echo "Production deployed → ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
